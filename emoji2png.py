@@ -145,11 +145,15 @@ def render_emoji_png(
     size: int = 64,
     padding: int = 0,
     family_hint: str | None = None,
-    bg_transparent: bool = True
+    bg_transparent: bool = True,
+    offset_x: int = 0,
+    offset_y: int = 0
 ) -> None:
     """
     Рендерит строку (обычно 1 эмоджи) в PNG.
     family_hint — подсказка по семейству: 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji', ...
+    offset_x — смещение символа по оси X в пикселях (положительное значение — вправо)
+    offset_y — смещение символа по оси Y в пикселях (положительное значение — вниз)
     """
     # 1) Подготовим менеджер шрифтов и список семейств
     fm = skia.FontMgr.RefDefault()
@@ -270,8 +274,8 @@ def render_emoji_png(
     # 4) Рисуем
     if use_paragraph and unicode_provider is not None:
         # Центрируем и масштабируем Paragraph
-        draw_x = padding + (target_w - content_width * scale) / 2.0
-        draw_y = padding + (target_h - content_height * scale) / 2.0
+        draw_x = padding + (target_w - content_width * scale) / 2.0 + offset_x
+        draw_y = padding + (target_h - content_height * scale) / 2.0 + offset_y
         canvas.save()
         canvas.translate(draw_x, draw_y)
         canvas.scale(scale, scale)
@@ -279,8 +283,8 @@ def render_emoji_png(
         canvas.restore()
     else:
         # Центрируем и масштабируем blob по его bounds
-        draw_x = padding + (target_w - content_width * scale) / 2.0
-        draw_y = padding + (target_h - content_height * scale) / 2.0
+        draw_x = padding + (target_w - content_width * scale) / 2.0 + offset_x
+        draw_y = padding + (target_h - content_height * scale) / 2.0 + offset_y
         canvas.save()
         canvas.translate(draw_x, draw_y)
         canvas.scale(scale, scale)
@@ -307,6 +311,8 @@ def main():
     ap.add_argument("-o", "--out", default="emoji.png", help="Путь к выходному PNG (по умолчанию emoji.png)")
     ap.add_argument("-s", "--size", type=int, default=64, help="Кегль/номинальный размер эмоджи в px (по умолчанию 64)")
     ap.add_argument("-p", "--padding", type=int, default=0, help="Отступы вокруг эмоджи в px (по умолчанию 0)")
+    ap.add_argument("-ox", "--offset-x", type=int, default=0, dest="offset_x", help="Смещение по оси X в px (по умолчанию 0)")
+    ap.add_argument("-oy", "--offset-y", type=int, default=0, dest="offset_y", help="Смещение по оси Y в px (по умолчанию 0)")
     ap.add_argument("--family", default=None, help="Подсказка по шрифту (например, 'Noto Color Emoji')")
     ap.add_argument("--opaque", action="store_true", help="Белый фон вместо прозрачного")
 
@@ -317,7 +323,9 @@ def main():
         size=args.size,
         padding=args.padding,
         family_hint=args.family,
-        bg_transparent=not args.opaque
+        bg_transparent=not args.opaque,
+        offset_x=args.offset_x,
+        offset_y=args.offset_y
     )
     print(f"Saved: {args.out}")
 
