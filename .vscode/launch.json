@@ -1,0 +1,20 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "Python: emoji2png - pause emoji",
+            "type": "debugpy",
+            "request": "launch",
+            "program": "${workspaceFolder}/emoji2png.py",
+            "args": [
+                "⏸️",
+                "-s", "64",
+                "-p", "1",
+                "-o", "pause_64.png",
+                "--family", "Segoe UI Emoji"
+            ],
+            "console": "integratedTerminal"
+        }
+    ]
+}
+

@@ -54,6 +54,14 @@ def make_unicode_provider():
                     return prov
             except Exception:
                 pass
+        # Затем — ICU_Make
+        if hasattr(provider_cls, "ICU_Make"):
+            try:
+                prov = provider_cls.ICU_Make()
+                if prov is not None:
+                    return prov
+            except Exception:
+                pass
         # Затем — возможный резервный MakeEmpty
         if hasattr(provider_cls, "MakeEmpty"):
             try:
@@ -161,7 +169,6 @@ def render_emoji_png(
     # всегда оставим общеcистемные как fallback
     families += ['Arial', 'Sans', 'Helvetica', 'Liberation Sans']
 
-    # 2) Рендер: если доступен Paragraph API — используем его, иначе fallback на TextBlob/Canvas
     use_paragraph = textlayout is not None
 
     # Берём первый графемный кластер, чтобы не сломать ZWJ-последовательность
@@ -203,8 +210,9 @@ def render_emoji_png(
             builder.pop()
             paragraph = builder.Build()
             paragraph.layout(initial_font_size * 2)
-            logical_width = float(paragraph.getMaxIntrinsicWidth())
-            logical_height = float(paragraph.getHeight())
+            logical_width = float(paragraph.MaxIntrinsicWidth)
+            paragraph.layout(logical_width)
+            logical_height = float(paragraph.Height)
             content_width = logical_width
             content_height = logical_height
 
